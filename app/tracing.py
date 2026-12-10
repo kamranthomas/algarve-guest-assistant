@@ -37,7 +37,7 @@ def init(client: Langfuse | None = None) -> None:
         _client = client
     elif os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"):
         # Reads LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY and LANGFUSE_BASE_URL itself.
-        _client = Langfuse(environment=os.getenv("LANGFUSE_ENVIRONMENT", "development"))
+        _client = Langfuse(environment=os.getenv("LANGFUSE_ENVIRONMENT") or "development")
         log.info("Langfuse tracing is on")
     else:
         _client = None
