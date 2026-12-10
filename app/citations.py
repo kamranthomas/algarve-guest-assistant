@@ -19,9 +19,18 @@ class Citation:
     quote: str
 
 
+# Models often write typographic punctuation: "Wi‑Fi" with a non-breaking hyphen (U+2011),
+# curly quotes, non-breaking spaces. The step 4 eval caught correct quotes being rejected for this.
+PUNCTUATION = str.maketrans({
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-",
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+    "\u00a0": " ", "\u202f": " ",
+})
+
+
 def normalize(text: str) -> str:
-    """Lower case, straight quotes, single spaces: PDF text wraps lines and models tidy punctuation."""
-    text = text.lower().replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    """Lower case, plain punctuation, single spaces: PDF text wraps lines and models tidy punctuation."""
+    text = text.lower().translate(PUNCTUATION)
     text = re.sub(r"\s+", " ", text)
     return text.strip(" .\"'")
 

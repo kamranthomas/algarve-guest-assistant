@@ -24,3 +24,10 @@ def test_duplicate_citations_are_kept_once():
     item = {"page": 3, "quote": "Wi-Fi network: CasaAmendoeira."}
     ok, _ = verify_citations([item, item], [PAGES[3]])
     assert len(ok) == 1
+
+
+def test_typographic_hyphens_and_spaces_still_match():
+    # Found by the step 4 eval: the model wrote "Wi‑Fi" (non-breaking hyphen) and the quote was dropped.
+    quote = "Wi‑Fi network: CasaAmendoeira. Password: amendoeira2026 (all lower case)."
+    ok, dropped = verify_citations([{"page": 3, "quote": quote}], [PAGES[3]])
+    assert len(ok) == 1 and dropped == 0
