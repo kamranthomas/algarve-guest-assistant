@@ -4,7 +4,7 @@ A guest assistant for **Casa Amendoeira**, a made-up holiday rental near Tavira 
 Guests message at 11pm asking for the Wi-Fi password, how the AC works, or their door code.
 This repo builds an assistant that answers them, one AI-engineering skill at a time.
 
-**Try it:** [ask-the-house.kamranthomas.com](https://ask-the-house.kamranthomas.com)
+**Try it:** [demo-guest-assistant.kamranthomas.com](https://demo-guest-assistant.kamranthomas.com)
 
 The company, the house and the guest guide are fictional. No real guest data is used.
 

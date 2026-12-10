@@ -5,7 +5,7 @@ Door-code questions on the live demo felt slow. The tempting move is to guess (t
 Raspberry Pi?) and start optimising. A trace replaces the guess with a measurement.
 
 ## What I built
-- **Deployed** at [ask-the-house.kamranthomas.com](https://ask-the-house.kamranthomas.com): Docker on my Raspberry Pi,
+- **Deployed** at [demo-guest-assistant.kamranthomas.com](https://demo-guest-assistant.kamranthomas.com): Docker on my Raspberry Pi,
   next to my website, published through the same Cloudflare tunnel ([deploy notes](deploy-pi.md)).
 - **Tracing with Langfuse** ([`app/tracing.py`](../app/tracing.py)): every request is one trace,
   with a timed child for each step: `search`, each `model` call (with token counts), each `get_booking`

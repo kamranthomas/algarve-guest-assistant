@@ -1,7 +1,11 @@
-# Deploying to the Raspberry Pi (ask-the-house.kamranthomas.com)
+# Deploying to the Raspberry Pi (demo-guest-assistant.kamranthomas.com)
 
 The Pi already runs kamranthomas.com in Docker Compose behind a Cloudflare tunnel. This app runs
 as one more container on the same Docker network, with no ports open on the Pi.
+
+Naming: one subdomain per demo, `demo-<project>.kamranthomas.com`. A hyphen, not a dot:
+`x.demo.kamranthomas.com` is two levels deep and Cloudflare's free certificate only covers one
+(browsers show ERR_SSL_VERSION_OR_CIPHER_MISMATCH).
 
 Why a subdomain and not kamranthomas.com/demo: a separate origin keeps the demo's JavaScript away
 from the site's admin session, the app needs no URL-prefix changes, and the two deploy independently.
@@ -15,8 +19,8 @@ from the site's admin session, the app needs no URL-prefix changes, and the two 
    PORTFOLIO_NETWORK=<that name> docker compose up -d --build
    ```
 3. In Cloudflare Zero Trust → Networks → Tunnels → the portfolio tunnel → Public hostnames, add:
-   `ask-the-house.kamranthomas.com` → `http://guest-assistant:8000`.
-4. Check `https://ask-the-house.kamranthomas.com/healthz` returns `{"ok": true}`.
+   `demo-guest-assistant.kamranthomas.com` → `http://guest-assistant:8000`.
+4. Check `https://demo-guest-assistant.kamranthomas.com/healthz` returns `{"ok": true}`.
 
 ## Before it's public
 - Put a credit limit on the OpenRouter key (e.g. $2).
