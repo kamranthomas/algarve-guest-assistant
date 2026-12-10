@@ -5,6 +5,8 @@ BM25, the classic keyword-search formula: a page scores higher when it contains
 the question's words, especially rare ones, and long pages don't win just for
 being long. No embeddings, no vector database: for one small document that's enough.
 The known weakness: it only matches words, not meaning ("internet" won't find "Wi-Fi").
+Step 4 measured that with the eval and fixed it with a small synonym map (below):
+guests' words are translated into the guide's words before searching.
 """
 
 import math
@@ -24,6 +26,26 @@ STOPWORDS = set(
     me my of on or our so that the their there this to was we what when where which who
     why will with you your yours please there any some get""".split()
 )
+
+
+# Guest word -> the words the guide uses. Added because of the step 4 eval: these
+# questions found no page at all before. Keep it small and driven by real misses.
+SYNONYMS = {
+    "wifi": "wi-fi network password",
+    "internet": "wi-fi network password",
+    "wlan": "wi-fi network password",
+    "aircon": "air conditioning",
+    "ac": "air conditioning",
+    "trash": "rubbish bin",
+    "garbage": "rubbish bin",
+    "checkout": "check-out",
+    "checkin": "check-in",
+}
+
+
+def expand_query(query: str) -> str:
+    extra = [SYNONYMS[t] for t in re.findall(r"[a-z0-9]+", query.lower()) if t in SYNONYMS]
+    return " ".join([query, *extra])
 
 
 @dataclass(frozen=True)
@@ -61,7 +83,7 @@ class BM25:
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
 
     def score(self, query: str) -> list[tuple[Page, float]]:
-        terms = tokenize(query)
+        terms = tokenize(expand_query(query))
         results = []
         for page, doc, length in zip(self.pages, self.docs, self.lengths):
             s = 0.0

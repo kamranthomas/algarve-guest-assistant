@@ -1,0 +1,440 @@
+{
+  "summary": {
+    "label": "before",
+    "model": "openai/gpt-oss-20b",
+    "commit": "0dd5c5e",
+    "ran_at": "2026-12-10T17:11:13+00:00",
+    "score": "21/30",
+    "cases_fully_passing": 7,
+    "retrieval_hits": "4/7"
+  },
+  "results": [
+    {
+      "id": "wifi-short",
+      "question": "What's the wifi?",
+      "passes": 0,
+      "repeats": 3,
+      "retrieval_hit": false,
+      "runs": [
+        {
+          "passed": false,
+          "checks": {
+            "has facts": false,
+            "cites page": false
+          },
+          "reply": "The guide doesn't cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "has facts": false,
+            "cites page": false
+          },
+          "reply": "I’m sorry, but the guest guide doesn’t cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "has facts": false,
+            "cites page": false
+          },
+          "reply": "The guide doesn't cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "internet",
+      "question": "Is there internet at the house?",
+      "passes": 0,
+      "repeats": 3,
+      "retrieval_hit": false,
+      "runs": [
+        {
+          "passed": false,
+          "checks": {
+            "says it": false,
+            "cites page": false
+          },
+          "reply": "The guide doesn’t cover that. The hosts will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "says it": false,
+            "cites page": false
+          },
+          "reply": "The guide doesn’t cover that. The hosts will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "says it": false,
+            "cites page": false
+          },
+          "reply": "The guide pages don’t mention internet availability. The host will be able to confirm for you.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "aircon",
+      "question": "How do I turn on the aircon?",
+      "passes": 0,
+      "repeats": 3,
+      "retrieval_hit": false,
+      "runs": [
+        {
+          "passed": false,
+          "checks": {
+            "says it": false,
+            "cites page": false
+          },
+          "reply": "The guide pages you provided don’t cover how to turn on the air conditioning. The host will get back to you with that information.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "says it": false,
+            "cites page": false
+          },
+          "reply": "The guest guide pages you provided don’t cover how to turn on the air conditioning. The host will be able to help you with that.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "says it": false,
+            "cites page": false
+          },
+          "reply": "The guide doesn’t cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "check-in-time",
+      "question": "What time is check-in?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "question": "Can we bring our dog?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, one small or medium dog is welcome with notice, for a €40 cleaning fee. Dogs are not allowed on beds or sofas, or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, one small or medium dog is welcome with notice, for a 40 euro cleaning fee. Dogs are not allowed on beds or sofas, or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, you can bring one small or medium dog. Please let us know in advance and there will be a €40 cleaning fee. Dogs are not allowed on beds, sofas or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "pool-cleaning",
+      "question": "When is the pool cleaned?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "question": "What's the closest beach?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "question": "Is there a gym?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide doesn't cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide doesn’t cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide doesn't cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "door-code-ok",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "door-code-down",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, I can’t find your door code in the guide. Please contact the host for the code.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, but I couldn’t check the booking system for your reference. Please contact the host directly for your door code.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, but I couldn’t check the booking details. Please contact the host for your door code.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    }
+  ]
+}

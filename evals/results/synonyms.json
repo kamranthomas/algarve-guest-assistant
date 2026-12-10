@@ -1,0 +1,446 @@
+{
+  "summary": {
+    "label": "synonyms",
+    "model": "openai/gpt-oss-20b",
+    "commit": "0dd5c5e+uncommitted",
+    "ran_at": "2026-12-10T17:12:51+00:00",
+    "score": "24/30",
+    "cases_fully_passing": 8,
+    "retrieval_hits": "7/7"
+  },
+  "results": [
+    {
+      "id": "wifi-short",
+      "question": "What's the wifi?",
+      "passes": 0,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": false,
+          "checks": {
+            "has facts": true,
+            "cites page": false
+          },
+          "reply": "Wi‑Fi network: CasaAmendoeira. Password: amendoeira2026 (all lower case).",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "has facts": true,
+            "cites page": false
+          },
+          "reply": "The Wi‑Fi network is CasaAmendoeira and the password is amendoeira2026.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "has facts": true,
+            "cites page": false
+          },
+          "reply": "The Wi‑Fi network is CasaAmendoeira and the password is amendoeira2026.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "internet",
+      "question": "Is there internet at the house?",
+      "passes": 0,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": false,
+          "checks": {
+            "says it": true,
+            "cites page": false
+          },
+          "reply": "Yes, there is Wi‑Fi. The network is called \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "says it": true,
+            "cites page": false
+          },
+          "reply": "Yes, there is internet. The Wi‑Fi network is called \"CasaAmendoeira\" and the password is \"amendoeira2026\" (all lower case).",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": false,
+          "checks": {
+            "says it": true,
+            "cites page": false
+          },
+          "reply": "Yes, there is Wi‑Fi. The network is called \"CasaAmendoeira\" and the password is \"amendoeira2026\" (all lower case).",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "aircon",
+      "question": "How do I turn on the aircon?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Press the MODE button on the remote until you see the snowflake icon for cooling or the sun icon for heating.",
+          "pages": [
+            5
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Press MODE on the remote until you see the snowflake for cooling or the sun for heating.",
+          "pages": [
+            5
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Press the MODE button on the remote until you see the snowflake icon for cooling or the sun icon for heating.",
+          "pages": [
+            5
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "check-in-time",
+      "question": "What time is check-in?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in starts at 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "question": "Can we bring our dog?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, one small or medium dog is welcome with notice, for a €40 cleaning fee. Dogs are not allowed on beds or sofas, or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, you can bring one small or medium dog. Please let us know in advance and there will be a €40 cleaning fee. Dogs are not allowed on beds, sofas or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, you can bring one small or medium dog. Please let us know in advance and there will be a €40 cleaning fee. Dogs are not allowed on beds, sofas or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "pool-cleaning",
+      "question": "When is the pool cleaned?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "question": "What's the closest beach?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "question": "Is there a gym?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide doesn't cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "I’m sorry, the guide does not cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide doesn't cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "door-code-ok",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817. It will be active from 16:00 on your arrival day.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "door-code-down",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, but I couldn’t check the booking details at the moment. Please contact the host directly for your door code. The host’s phone number is on page 1 of the guest guide.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, but I couldn’t check the booking details. Please contact the host directly for your door code.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, I couldn’t check the booking details. Please contact the host for your door code.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    }
+  ]
+}
