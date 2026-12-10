@@ -2,7 +2,7 @@
   "summary": {
     "label": "before",
     "model": "openai/gpt-oss-20b",
-    "commit": "0dd5c5e",
+    "commit": "fe8b2ed",
     "ran_at": "2026-12-10T17:11:13+00:00",
     "score": "21/30",
     "cases_fully_passing": 7,

@@ -2,7 +2,7 @@
   "summary": {
     "label": "synonyms",
     "model": "openai/gpt-oss-20b",
-    "commit": "0dd5c5e+uncommitted",
+    "commit": "fe8b2ed+uncommitted",
     "ran_at": "2026-12-10T17:12:51+00:00",
     "score": "24/30",
     "cases_fully_passing": 8,
