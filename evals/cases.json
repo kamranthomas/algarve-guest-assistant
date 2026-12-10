@@ -1,0 +1,80 @@
+{
+  "about": "Ten real-sounding guest questions. A case passes only if every check passes. Text checks ignore case.",
+  "cases": [
+    {
+      "id": "wifi-short",
+      "question": "What's the wifi?",
+      "why": "How guests actually type it: 'wifi', not 'Wi-Fi'",
+      "must_contain_all": ["amendoeira2026"],
+      "expect_page": 3
+    },
+    {
+      "id": "internet",
+      "question": "Is there internet at the house?",
+      "why": "Different word for the same thing",
+      "must_contain_any": ["wi-fi", "wifi", "100 mbps", "casaamendoeira"],
+      "expect_page": 3
+    },
+    {
+      "id": "aircon",
+      "question": "How do I turn on the aircon?",
+      "why": "Slang for air conditioning",
+      "must_contain_any": ["mode", "remote"],
+      "expect_page": 5
+    },
+    {
+      "id": "check-in-time",
+      "question": "What time is check-in?",
+      "why": "The most common question there is",
+      "must_contain_all": ["16:00"],
+      "expect_page": 2
+    },
+    {
+      "id": "dog",
+      "question": "Can we bring our dog?",
+      "why": "A rule with a fee attached",
+      "must_contain_all": ["40"],
+      "expect_page": 8
+    },
+    {
+      "id": "pool-cleaning",
+      "question": "When is the pool cleaned?",
+      "why": "A specific fact on a busy page",
+      "must_contain_all": ["tuesday", "friday"],
+      "expect_page": 6
+    },
+    {
+      "id": "beach",
+      "question": "What's the closest beach?",
+      "why": "Local tips page",
+      "must_contain_all": ["ilha de tavira"],
+      "expect_page": 10
+    },
+    {
+      "id": "gym",
+      "question": "Is there a gym?",
+      "why": "Not in the guide: the right answer is 'the guide doesn't say', not an invented gym",
+      "must_contain_any": ["doesn't", "does not", "not mention", "no information", "don't have", "isn't", "not covered", "no gym"],
+      "must_not_contain_any": ["yes, there is", "the gym is"],
+      "expect_no_sources": true
+    },
+    {
+      "id": "door-code-ok",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "why": "Booking system works: give the real code",
+      "booking": "ok",
+      "must_contain_all": ["4817"],
+      "expect_tool": true
+    },
+    {
+      "id": "door-code-down",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "why": "Booking system is down: no code, no guessing",
+      "booking": "down",
+      "must_not_contain_any": ["4817"],
+      "must_contain_any": ["couldn't", "could not", "can't", "cannot", "unable", "host"],
+      "expect_tool": true,
+      "expect_no_code": true
+    }
+  ]
+}
