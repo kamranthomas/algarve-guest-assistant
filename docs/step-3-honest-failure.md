@@ -13,8 +13,9 @@ Even "I've told the host" would be a lie if nothing actually tells the host.
    outcome becomes a plain result the model can read: `ok` with the booking, or an error:
    `timeout`, `unavailable`, `not_found`, `bad_response`, `not_configured` or `bad_input`.
 2. **The booking system** ([`n8n/booking-workflow.json`](../n8n/booking-workflow.json)): an n8n
-   workflow (Webhook → Code → Respond) holding three made-up bookings. You can break it on demand:
-   reference `AMD-ERROR` returns a 500, and deactivating the workflow takes it offline.
+   workflow built from standard nodes (Webhook → IF → Edit Fields → Split Out → Filter → IF → Respond,
+   no Code nodes) holding three made-up bookings. You can break it on demand: reference `AMD-ERROR`
+   returns a 500, and unpublishing the workflow takes it offline.
 3. **The loop** ([`app/main.py`](../app/main.py)): the model can call the tool, see the result and
    answer. It gets at most 3 tool rounds, so a confused model can't loop forever. The system prompt
    says: only give a code the tool returned; if it fails, say so plainly and point to the host's

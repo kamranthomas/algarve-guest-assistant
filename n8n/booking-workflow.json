@@ -2,13 +2,6 @@
   "name": "Ask the house: booking system (demo)",
   "nodes": [
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "casa-amendoeira-booking",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "43d487cd-c9f4-4e0d-91f0-2be4f9e9f860",
       "name": "Booking request",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -16,37 +9,200 @@
         0,
         0
       ],
-      "webhookId": "94f2c949-339e-4e7b-b2ba-e1d538beaca1"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "casa-amendoeira-booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "8d170e14-6d06-46dc-838b-6c295b68c441",
+      "id": "fafe9e4e-7509-4e4b-a190-f2cbef59c486"
     },
     {
-      "parameters": {
-        "jsCode": "// Fake booking system for the \"Ask the house\" demo. All data is made up.\nconst BOOKINGS = [\n  { reference: \"AMD-1042\", surname: \"Silva\",   guest: \"Ana Silva\",    arrival: \"2026-12-12\", departure: \"2026-12-19\", door_code: \"4817\" },\n  { reference: \"AMD-1043\", surname: \"Jones\",   guest: \"Tom Jones\",    arrival: \"2026-12-20\", departure: \"2026-12-27\", door_code: \"9052\" },\n  { reference: \"AMD-1044\", surname: \"Müller\",  guest: \"Lena Müller\",  arrival: \"2027-01-03\", departure: \"2027-01-10\", door_code: \"3368\" },\n];\n\nconst body = $input.first().json.body ?? {};\nconst reference = String(body.reference ?? \"\").trim().toUpperCase();\nconst surname = String(body.surname ?? \"\").trim().toLowerCase();\n\n// Demo switch: this reference makes the booking system \"crash\" on purpose.\nif (reference === \"AMD-ERROR\") {\n  return [{ json: { status: 500, payload: { error: \"booking system error (simulated)\" } } }];\n}\n\nconst match = BOOKINGS.find(\n  (b) => b.reference === reference && b.surname.toLowerCase() === surname\n);\n\nif (!match) {\n  return [{ json: { status: 200, payload: { found: false } } }];\n}\n\nconst { surname: _s, ...booking } = match;\nreturn [{\n  json: {\n    status: 200,\n    payload: { found: true, booking: { ...booking, code_active: `from 16:00 on ${booking.arrival}` } },\n  },\n}];\n"
-      },
-      "id": "26f5702d-f17e-4c31-8fe1-ed2ca7907c87",
-      "name": "Look up booking",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "name": "Simulated crash?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
-        240,
+        220,
         0
-      ]
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3dd750ff-ed83-4515-8b1d-41ccfe9c8155",
+              "leftValue": "={{ String($('Booking request').item.json.body.reference ?? '').trim().toUpperCase() }}",
+              "rightValue": "AMD-ERROR",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3b0f7faa-58fb-43ab-a357-ec70c3726eb1"
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json.payload) }}",
-        "options": {
-          "responseCode": "={{ $json.status }}"
-        }
-      },
-      "id": "bc80344f-b693-4bdc-ab48-ed3988da5d84",
-      "name": "Reply",
+      "name": "Reply: error 500",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        480,
-        0
-      ]
+        460,
+        -160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"booking system error (simulated)\"}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "id": "489ab078-130b-4bbc-b07a-7e30e6b87115"
+    },
+    {
+      "name": "Bookings (made up)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        60
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bookings\": [\n    {\n      \"reference\": \"AMD-1042\",\n      \"surname\": \"silva\",\n      \"guest\": \"Ana Silva\",\n      \"arrival\": \"2026-12-12\",\n      \"departure\": \"2026-12-19\",\n      \"door_code\": \"4817\"\n    },\n    {\n      \"reference\": \"AMD-1043\",\n      \"surname\": \"jones\",\n      \"guest\": \"Tom Jones\",\n      \"arrival\": \"2026-12-20\",\n      \"departure\": \"2026-12-27\",\n      \"door_code\": \"9052\"\n    },\n    {\n      \"reference\": \"AMD-1044\",\n      \"surname\": \"müller\",\n      \"guest\": \"Lena Müller\",\n      \"arrival\": \"2027-01-03\",\n      \"departure\": \"2027-01-10\",\n      \"door_code\": \"3368\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "e934d31a-78eb-43d0-856a-bd7530e7456c"
+    },
+    {
+      "name": "One item per booking",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        680,
+        60
+      ],
+      "parameters": {
+        "fieldToSplitOut": "bookings",
+        "options": {}
+      },
+      "id": "f4d425cc-d023-48e1-a982-b43958c4847a"
+    },
+    {
+      "name": "Match reference and surname",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        60
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "acb1a197-162a-40f1-82d9-accac7a57409",
+              "leftValue": "={{ $json.reference }}",
+              "rightValue": "={{ String($('Booking request').item.json.body.reference ?? '').trim().toUpperCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "340ec192-fe3f-487a-bd50-29f50ae35e61",
+              "leftValue": "={{ $json.surname }}",
+              "rightValue": "={{ String($('Booking request').item.json.body.surname ?? '').trim().toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bac450f3-abf1-475f-9b08-f571e6cd6b32"
+    },
+    {
+      "name": "Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "22c65115-51b9-4b18-9c9f-b4109e90ceb1",
+              "leftValue": "={{ $json.door_code }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9d7804bf-0b44-4c13-b4d0-22789adfbb42"
+    },
+    {
+      "name": "Reply: booking",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        -40
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ found: true, booking: { reference: $json.reference, guest: $json.guest, arrival: $json.arrival, departure: $json.departure, door_code: $json.door_code, code_active: 'from 16:00 on ' + $json.arrival } }) }}",
+        "options": {}
+      },
+      "id": "6e2380e7-c71b-4b70-849f-1ae7afce0816"
+    },
+    {
+      "name": "Reply: not found",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"found\": false}",
+        "options": {}
+      },
+      "id": "8af363c8-cd30-4cdc-af20-462a671cd2a1"
     }
   ],
   "connections": {
@@ -54,18 +210,76 @@
       "main": [
         [
           {
-            "node": "Look up booking",
+            "node": "Simulated crash?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Look up booking": {
+    "Simulated crash?": {
       "main": [
         [
           {
-            "node": "Reply",
+            "node": "Reply: error 500",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bookings (made up)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bookings (made up)": {
+      "main": [
+        [
+          {
+            "node": "One item per booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per booking": {
+      "main": [
+        [
+          {
+            "node": "Match reference and surname",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match reference and surname": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Reply: booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply: not found",
             "type": "main",
             "index": 0
           }
