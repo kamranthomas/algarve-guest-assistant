@@ -22,3 +22,6 @@ details { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
 summary { cursor: pointer; }
 blockquote { margin: .4rem 0 0; padding-left: .6rem; border-left: 2px solid var(--edge); }
 blockquote cite { display: block; font-style: normal; margin-top: .15rem; }
+.check { margin: .4rem 0 0 !important; font-size: .8rem; }
+.check.ok { color: var(--accent); }
+.check.failed { color: #b3412f; }

@@ -10,12 +10,18 @@ sentence it used from each page. Then we check every quote really is on the page
 it claims (app/citations.py). Citations that don't check out are dropped, so a
 page number shown to a guest is one we verified, not one we took on trust.
 
+Step 3: the assistant can look up a booking (app/booking.py) through a tool.
+When that tool fails, the model is told exactly how, and before any reply goes
+out the server checks it for door codes that didn't come from the tool
+(app/guard.py). A made-up code is blocked, whatever the model says.
+
 The model runs through OpenRouter, so any model can be swapped in with MODEL in .env.
 """
 
 import json
 import logging
 import os
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
@@ -26,7 +32,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app.booking import TOOL_SCHEMA, failure, get_booking
 from app.citations import verify_citations
+from app.guard import BLOCKED_REPLY, unverified_numbers
 from app.guide import GUIDE_PDF, BM25, Page, load_pages
 from app.rate_limit import RateLimiter
 
@@ -34,9 +42,10 @@ load_dotenv()
 log = logging.getLogger("uvicorn.error")
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
-# Cheapest model on OpenRouter (Dec 2026) that supports tools and JSON output. Change in .env.
-MODEL = os.getenv("MODEL", "upstage/solar-mini-4-5")
+# Cheapest model that handled the step 3 tool tests (Dec 2026, see docs/step-3). Change in .env.
+MODEL = os.getenv("MODEL", "openai/gpt-oss-20b")
 STATIC_DIR = Path(__file__).parent.parent / "static"
+MAX_TOOL_ROUNDS = 3  # stop a confused model from calling tools forever
 
 if not os.getenv("OPENROUTER_API_KEY"):
     log.warning("OPENROUTER_API_KEY is not set. Put your key in .env and restart the server.")
@@ -48,8 +57,12 @@ Answer guests in short, friendly plain text, in the language they write in.
 Answer only from the guest guide pages provided with the question. If those pages \
 don't answer it, say the guide doesn't cover that and that the host will reply. \
 Never guess or make up house details, and don't fill gaps with general knowledge.
-You can't see bookings, so you can't give out door codes yet: tell the guest \
-the host will send it on their arrival day.
+Booking questions (door code, arrival or departure dates): use the get_booking tool. \
+You need the booking reference and the guest's surname; ask for them if you don't have them. \
+Only give a door code that get_booking returned in this conversation. If the tool fails \
+or finds nothing, say plainly that you couldn't check the booking, never guess a code \
+or a date, and suggest contacting the host (phone on page 1 of the guest guide). \
+Don't claim you've contacted the host: you can't.
 
 Reply with JSON only, in this shape:
 {"answer": "your reply to the guest",
@@ -82,11 +95,25 @@ class ReplyPart(BaseModel):
     pages: list[int] = []
 
 
+class ToolCheck(BaseModel):
+    tool: str
+    ok: bool
+    error: str | None = None  # e.g. "timeout", "not_found"
+
+
 class ChatResponse(BaseModel):
     reply: str
     parts: list[ReplyPart] = []
     sources: list[Source] = []
     dropped_citations: int = 0  # citations the model gave that we couldn't verify
+    checks: list[ToolCheck] = []  # tool calls made for this reply, and how they went
+    blocked: bool = False  # True if the guard replaced a reply containing an unverified code
+
+
+@lru_cache(maxsize=1)
+def _client(key: str) -> openai.AsyncOpenAI:
+    # One shared client for the whole server, so connections are reused (and closed properly).
+    return openai.AsyncOpenAI(base_url=OPENROUTER_URL, api_key=key)
 
 
 def get_client() -> openai.AsyncOpenAI:
@@ -94,7 +121,7 @@ def get_client() -> openai.AsyncOpenAI:
     if not key:
         log.error("No OPENROUTER_API_KEY. Put it in .env and restart the server.")
         raise HTTPException(503, "The assistant isn't set up yet.")
-    return openai.AsyncOpenAI(base_url=OPENROUTER_URL, api_key=key)
+    return _client(key)
 
 
 def client_ip(request: Request) -> str:
@@ -123,13 +150,64 @@ async def chat(
     history = [m.model_dump() for m in body.messages[:-1]]
     question = {"role": "user", "content": build_question(body.messages[-1].content, pages)}
 
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}, *history, question]
+    checks: list[ToolCheck] = []
+    tool_codes: set[str] = set()
+    tool_results: list[str] = []  # successful lookups count as trusted text too
+    content = None
+
+    for _ in range(MAX_TOOL_ROUNDS + 1):
+        message = await call_model(client, messages)
+        tool_calls = (getattr(message, "tool_calls", None) or []) if message else []
+        if not tool_calls:
+            content = message.content if message else None
+            break
+        messages.append(
+            {
+                "role": "assistant",
+                "content": message.content or "",
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+                    }
+                    for tc in tool_calls
+                ],
+            }
+        )
+        for tc in tool_calls:
+            result = await run_tool(tc.function.name, tc.function.arguments)
+            checks.append(ToolCheck(tool=tc.function.name, ok=result["ok"], error=result.get("error")))
+            if result["ok"]:
+                tool_codes.add(result["booking"]["door_code"])
+                tool_results.append(json.dumps(result))
+            messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)})
+    else:
+        log.warning("Model kept calling tools after %d rounds; giving up", MAX_TOOL_ROUNDS)
+
+    response = to_chat_response(content or "", pages)
+    response.checks = checks
+
+    # The guard: any code-like number must come from the tool or from text the model was given.
+    trusted = [SYSTEM_PROMPT, json.dumps(TOOL_SCHEMA)] + [p.text for p in pages]
+    trusted += [m.content for m in body.messages] + tool_results
+    if unverified_numbers(response.reply, trusted, tool_codes):
+        log.warning("Blocked a reply containing a number that no tool or document provided")
+        return ChatResponse(reply=BLOCKED_REPLY, checks=checks, blocked=True)
+    return response
+
+
+async def call_model(client: openai.AsyncOpenAI, messages: list[dict]):
     try:
         completion = await client.chat.completions.create(
             model=MODEL,
             max_tokens=1024,  # short chat replies; also a cost cap per request
             temperature=0,
-            response_format={"type": "json_object"},
-            messages=[{"role": "system", "content": SYSTEM_PROMPT}, *history, question],
+            # No forced JSON mode: with it on, cheap models skip tool calls and just write JSON.
+            # The prompt asks for JSON and parse_reply copes when a model doesn't comply.
+            tools=[TOOL_SCHEMA],
+            messages=messages,
             extra_headers={"X-Title": "Ask the house (demo)"},
         )
     except openai.AuthenticationError:
@@ -143,9 +221,19 @@ async def chat(
         raise HTTPException(502, "The assistant is unavailable right now.")
     except openai.APIConnectionError:
         raise HTTPException(502, "The assistant is unavailable right now.")
+    return completion.choices[0].message if completion.choices else None
 
-    content = completion.choices[0].message.content if completion.choices else None
-    return to_chat_response(content or "", pages)
+
+async def run_tool(name: str, arguments: str) -> dict:
+    if name != "get_booking":
+        return {"ok": False, "error": "unknown_tool", "message": f"There is no tool called {name}."}
+    try:
+        args = json.loads(arguments or "{}")
+    except json.JSONDecodeError:
+        return failure("bad_input")
+    if not isinstance(args, dict):
+        return failure("bad_input")
+    return await get_booking(str(args.get("reference", "")), str(args.get("surname", "")))
 
 
 def build_question(text: str, pages: list[Page]) -> str:
@@ -186,6 +274,11 @@ def to_chat_response(content: str, pages: list[Page]) -> ChatResponse:
         sources=sources,
         dropped_citations=dropped,
     )
+
+
+@app.get("/healthz")
+async def healthz() -> dict:
+    return {"ok": True}
 
 
 @app.get("/")

@@ -35,6 +35,30 @@ function renderReply(li, data) {
   }
   li.appendChild(body);
 
+  // Step 3: show booking lookups and whether the safety check stepped in.
+  const ERRORS = {
+    timeout: "didn't answer in time",
+    unavailable: "is down",
+    not_found: "found no matching booking",
+    not_configured: "isn't connected",
+    bad_response: "sent back something unreadable",
+    bad_input: "needs a reference and surname",
+  };
+  for (const check of data.checks || []) {
+    const note = document.createElement("p");
+    note.className = check.ok ? "check ok" : "check failed";
+    note.textContent = check.ok
+      ? "✓ Checked the booking system"
+      : `✗ Booking system ${ERRORS[check.error] || "failed"}`;
+    li.appendChild(note);
+  }
+  if (data.blocked) {
+    const note = document.createElement("p");
+    note.className = "check failed";
+    note.textContent = "Safety check: the reply contained a code nobody provided, so it was blocked.";
+    li.appendChild(note);
+  }
+
   if (data.sources && data.sources.length) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");

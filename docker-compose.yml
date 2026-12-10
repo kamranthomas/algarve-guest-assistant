@@ -1,0 +1,21 @@
+# Runs on the Raspberry Pi next to the portfolio site. Same pattern as the site:
+# no ports open on the host; the existing cloudflared container reaches this one
+# over the portfolio's Docker network, and Cloudflare serves it at demo.kamranthomas.com.
+services:
+  guest-assistant:
+    build: .
+    container_name: guest-assistant
+    restart: unless-stopped
+    env_file: .env
+    networks: [portfolio]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  portfolio:
+    external: true
+    # The portfolio site's compose network. Check the real name on the Pi with: docker network ls
+    name: ${PORTFOLIO_NETWORK:-django-portfolio-website_default}

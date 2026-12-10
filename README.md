@@ -12,7 +12,7 @@ The company, the house and the guest guide are fictional. No real guest data is 
 |---|---|---|---|
 | 1 | Call the model from the backend without exposing the API key | `step-1-backend-key` | ✅ |
 | 2 | RAG that answers from the guest guide and cites the exact page | `step-2-rag-citations` | ✅ |
-| 3 | Make a tool call fail on purpose, and make sure the agent doesn't lie | `step-3-honest-failure` | — |
+| 3 | Make a tool call fail on purpose, and make sure the agent doesn't lie | `step-3-honest-failure` | ✅ |
 | 4 | A 10-question eval, run before and after a change | `step-4-eval` | — |
 | 5 | Deploy, then use a trace to find the slowest step of a slow request | `step-5-tracing` | — |
 
@@ -41,7 +41,15 @@ The tests never call the real API: the model client is swapped for a fake.
 ## Stack
 
 Python, FastAPI, the OpenAI Python SDK pointed at [OpenRouter](https://openrouter.ai), pypdf, and plain HTML and JavaScript.
-Any OpenRouter model works: set `MODEL` in `.env`. The default is the cheapest one that supports tools and JSON output (`upstage/solar-mini-4-5`).
+Any OpenRouter model works: set `MODEL` in `.env`. The default, `openai/gpt-oss-20b`, is the cheapest
+model that passed the step 3 tool scenarios (see [docs/step-3](docs/step-3-honest-failure.md)).
+The booking system is an n8n workflow: see [`n8n/`](n8n/).
+
+To compare models on the step 3 scenarios (costs a fraction of a cent):
+
+```bash
+uv run python scripts/try_models.py openai/gpt-oss-20b upstage/solar-mini-4-5
+```
 Retrieval is BM25 keyword search written in plain Python: no embeddings or vector database.
 
 To rebuild the guest guide PDF after editing `scripts/guide_content.py`:

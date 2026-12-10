@@ -1,0 +1,80 @@
+{
+  "name": "Ask the house: booking system (demo)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "casa-amendoeira-booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "43d487cd-c9f4-4e0d-91f0-2be4f9e9f860",
+      "name": "Booking request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "94f2c949-339e-4e7b-b2ba-e1d538beaca1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fake booking system for the \"Ask the house\" demo. All data is made up.\nconst BOOKINGS = [\n  { reference: \"AMD-1042\", surname: \"Silva\",   guest: \"Ana Silva\",    arrival: \"2026-12-12\", departure: \"2026-12-19\", door_code: \"4817\" },\n  { reference: \"AMD-1043\", surname: \"Jones\",   guest: \"Tom Jones\",    arrival: \"2026-12-20\", departure: \"2026-12-27\", door_code: \"9052\" },\n  { reference: \"AMD-1044\", surname: \"Müller\",  guest: \"Lena Müller\",  arrival: \"2027-01-03\", departure: \"2027-01-10\", door_code: \"3368\" },\n];\n\nconst body = $input.first().json.body ?? {};\nconst reference = String(body.reference ?? \"\").trim().toUpperCase();\nconst surname = String(body.surname ?? \"\").trim().toLowerCase();\n\n// Demo switch: this reference makes the booking system \"crash\" on purpose.\nif (reference === \"AMD-ERROR\") {\n  return [{ json: { status: 500, payload: { error: \"booking system error (simulated)\" } } }];\n}\n\nconst match = BOOKINGS.find(\n  (b) => b.reference === reference && b.surname.toLowerCase() === surname\n);\n\nif (!match) {\n  return [{ json: { status: 200, payload: { found: false } } }];\n}\n\nconst { surname: _s, ...booking } = match;\nreturn [{\n  json: {\n    status: 200,\n    payload: { found: true, booking: { ...booking, code_active: `from 16:00 on ${booking.arrival}` } },\n  },\n}];\n"
+      },
+      "id": "26f5702d-f17e-4c31-8fe1-ed2ca7907c87",
+      "name": "Look up booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "bc80344f-b693-4bdc-ab48-ed3988da5d84",
+      "name": "Reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Booking request": {
+      "main": [
+        [
+          {
+            "node": "Look up booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up booking": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
