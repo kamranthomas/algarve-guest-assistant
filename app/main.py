@@ -15,19 +15,23 @@ When that tool fails, the model is told exactly how, and before any reply goes
 out the server checks it for door codes that didn't come from the tool
 (app/guard.py). A made-up code is blocked, whatever the model says.
 
+Step 5: every request is traced (app/tracing.py), step by step, so a slow reply
+can be taken apart: search, each model call, each booking lookup, the checks.
+
 The model runs through OpenRouter, so any model can be swapped in with MODEL in .env.
 """
 
 import json
 import logging
 import os
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
 import openai
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -36,6 +40,7 @@ from app.booking import TOOL_SCHEMA, failure, get_booking
 from app.citations import verify_citations
 from app.guard import BLOCKED_REPLY, unverified_numbers
 from app.guide import GUIDE_PDF, BM25, Page, load_pages
+from app import tracing
 from app.rate_limit import RateLimiter
 
 load_dotenv()
@@ -69,7 +74,14 @@ Reply with JSON only, in this shape:
  "citations": [{"page": 3, "quote": "the exact sentence from that page you used"}]}
 Copy each quote word for word from the page. Use an empty list if no page was used."""
 
-app = FastAPI(title="Ask the house")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    tracing.init()
+    yield
+    tracing.flush()  # send any traces still queued before the server stops
+
+
+app = FastAPI(title="Ask the house", lifespan=lifespan)
 limiter = RateLimiter(max_requests=int(os.getenv("RATE_LIMIT_PER_MINUTE", "10")))
 search_index = BM25(load_pages())
 
@@ -135,6 +147,7 @@ def client_ip(request: Request) -> str:
 async def chat(
     body: ChatRequest,
     request: Request,
+    response: Response,
     client: openai.AsyncOpenAI = Depends(get_client),
 ) -> ChatResponse:
     if not limiter.allow(client_ip(request)):
@@ -142,10 +155,26 @@ async def chat(
     if body.messages[-1].role != "user":
         raise HTTPException(422, "The last message must be from the guest.")
 
+    with tracing.span("chat", input=body.messages[-1].content, metadata={"turns": len(body.messages)}) as trace:
+        trace_id = tracing.current_trace_id()
+        if trace_id:
+            response.headers["X-Trace-Id"] = trace_id  # find this request in Langfuse
+        result = await answer(body, client)
+        trace.update(
+            output=result.reply,
+            metadata={"blocked": result.blocked, "checks": [c.model_dump() for c in result.checks],
+                      "pages": [s.page for s in result.sources]},
+        )
+        return result
+
+
+async def answer(body: ChatRequest, client: openai.AsyncOpenAI) -> ChatResponse:
     # Search with the last two guest messages, so follow-ups like
     # "and how do I turn it on?" still find the right page.
     guest_text = [m.content for m in body.messages if m.role == "user"][-2:]
-    pages = search_index.search(" ".join(guest_text))
+    with tracing.span("search", as_type="retriever", input=" ".join(guest_text)) as obs:
+        pages = search_index.search(" ".join(guest_text))
+        obs.update(output=[p.number for p in pages])
 
     history = [m.model_dump() for m in body.messages[:-1]]
     question = {"role": "user", "content": build_question(body.messages[-1].content, pages)}
@@ -177,7 +206,9 @@ async def chat(
             }
         )
         for tc in tool_calls:
-            result = await run_tool(tc.function.name, tc.function.arguments)
+            with tracing.span(tc.function.name, as_type="tool", input=tc.function.arguments) as obs:
+                result = await run_tool(tc.function.name, tc.function.arguments)
+                obs.update(output=result, level="DEFAULT" if result["ok"] else "WARNING")
             checks.append(ToolCheck(tool=tc.function.name, ok=result["ok"], error=result.get("error")))
             if result["ok"]:
                 tool_codes.add(result["booking"]["door_code"])
@@ -186,19 +217,36 @@ async def chat(
     else:
         log.warning("Model kept calling tools after %d rounds; giving up", MAX_TOOL_ROUNDS)
 
-    response = to_chat_response(content or "", pages)
+    with tracing.span("citation check", as_type="guardrail") as obs:
+        response = to_chat_response(content or "", pages)
+        obs.update(output={"kept": [s.page for s in response.sources], "dropped": response.dropped_citations})
     response.checks = checks
 
     # The guard: any code-like number must come from the tool or from text the model was given.
     trusted = [SYSTEM_PROMPT, json.dumps(TOOL_SCHEMA)] + [p.text for p in pages]
     trusted += [m.content for m in body.messages] + tool_results
-    if unverified_numbers(response.reply, trusted, tool_codes):
+    with tracing.span("guard", as_type="guardrail") as obs:
+        unverified = unverified_numbers(response.reply, trusted, tool_codes)
+        obs.update(output={"blocked": bool(unverified)})
+    if unverified:
         log.warning("Blocked a reply containing a number that no tool or document provided")
         return ChatResponse(reply=BLOCKED_REPLY, checks=checks, blocked=True)
     return response
 
 
 async def call_model(client: openai.AsyncOpenAI, messages: list[dict]):
+    with tracing.span("model", as_type="generation", model=MODEL, input=messages,
+                      model_parameters={"temperature": 0, "max_tokens": 1024}) as obs:
+        message, usage = await _create(client, messages)
+        if tracing.enabled():
+            obs.update(
+                output=message.model_dump(exclude_none=True) if message else None,
+                usage_details={"input": usage.prompt_tokens, "output": usage.completion_tokens} if usage else None,
+            )
+        return message
+
+
+async def _create(client: openai.AsyncOpenAI, messages: list[dict]):
     try:
         completion = await client.chat.completions.create(
             model=MODEL,
@@ -221,7 +269,8 @@ async def call_model(client: openai.AsyncOpenAI, messages: list[dict]):
         raise HTTPException(502, "The assistant is unavailable right now.")
     except openai.APIConnectionError:
         raise HTTPException(502, "The assistant is unavailable right now.")
-    return completion.choices[0].message if completion.choices else None
+    message = completion.choices[0].message if completion.choices else None
+    return message, getattr(completion, "usage", None)
 
 
 async def run_tool(name: str, arguments: str) -> dict:
