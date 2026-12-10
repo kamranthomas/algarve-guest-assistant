@@ -1,6 +1,6 @@
 # Runs on the Raspberry Pi next to the portfolio site. Same pattern as the site:
 # no ports open on the host; the existing cloudflared container reaches this one
-# over the portfolio's Docker network, and Cloudflare serves it at demo.kamranthomas.com.
+# over the portfolio's Docker network, and Cloudflare serves it at ask-the-house.kamranthomas.com.
 services:
   guest-assistant:
     build: .

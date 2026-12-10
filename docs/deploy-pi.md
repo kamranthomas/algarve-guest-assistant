@@ -1,4 +1,4 @@
-# Deploying to the Raspberry Pi (demo.kamranthomas.com)
+# Deploying to the Raspberry Pi (ask-the-house.kamranthomas.com)
 
 The Pi already runs kamranthomas.com in Docker Compose behind a Cloudflare tunnel. This app runs
 as one more container on the same Docker network, with no ports open on the Pi.
@@ -15,8 +15,8 @@ from the site's admin session, the app needs no URL-prefix changes, and the two 
    PORTFOLIO_NETWORK=<that name> docker compose up -d --build
    ```
 3. In Cloudflare Zero Trust → Networks → Tunnels → the portfolio tunnel → Public hostnames, add:
-   `demo.kamranthomas.com` → `http://guest-assistant:8000`.
-4. Check `https://demo.kamranthomas.com/healthz` returns `{"ok": true}`.
+   `ask-the-house.kamranthomas.com` → `http://guest-assistant:8000`.
+4. Check `https://ask-the-house.kamranthomas.com/healthz` returns `{"ok": true}`.
 
 ## Before it's public
 - Put a credit limit on the OpenRouter key (e.g. $2).
