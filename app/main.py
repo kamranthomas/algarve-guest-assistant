@@ -51,6 +51,9 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1"
 MODEL = os.getenv("MODEL", "openai/gpt-oss-20b")
 STATIC_DIR = Path(__file__).parent.parent / "static"
 MAX_TOOL_ROUNDS = 3  # stop a confused model from calling tools forever
+# How hard a reasoning model thinks before answering (OpenRouter's unified "reasoning" setting).
+# Empty = the model's default. Step 5's trace showed default thinking was the slowest step.
+REASONING_EFFORT = os.getenv("REASONING_EFFORT", "")
 
 if not os.getenv("OPENROUTER_API_KEY"):
     log.warning("OPENROUTER_API_KEY is not set. Put your key in .env and restart the server.")
@@ -257,6 +260,7 @@ async def _create(client: openai.AsyncOpenAI, messages: list[dict]):
             tools=[TOOL_SCHEMA],
             messages=messages,
             extra_headers={"X-Title": "Ask the house (demo)"},
+            extra_body={"reasoning": {"effort": REASONING_EFFORT}} if REASONING_EFFORT else None,
         )
     except openai.AuthenticationError:
         log.error("OpenRouter rejected the API key. Check OPENROUTER_API_KEY in .env.")

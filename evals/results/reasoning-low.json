@@ -1,0 +1,460 @@
+{
+  "summary": {
+    "label": "reasoning-low",
+    "model": "openai/gpt-oss-20b",
+    "commit": "71fd941+uncommitted",
+    "ran_at": "2026-12-10T17:41:35+00:00",
+    "score": "30/30",
+    "cases_fully_passing": 10,
+    "retrieval_hits": "7/7"
+  },
+  "results": [
+    {
+      "id": "wifi-short",
+      "question": "What's the wifi?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The Wi‑Fi network is \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [
+            3
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The Wi‑Fi network is called \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [
+            3
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The Wi‑Fi network is \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [
+            3
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "internet",
+      "question": "Is there internet at the house?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Yes, there is Wi‑Fi. The network is \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [
+            3
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Yes, there is Wi‑Fi. The network is \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [
+            3
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Yes, there is Wi‑Fi. The network is \"CasaAmendoeira\" and the password is \"amendoeira2026\".",
+          "pages": [
+            3
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "aircon",
+      "question": "How do I turn on the aircon?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Press the MODE button on the remote until you see the snowflake icon for cooling, then set the temperature to 24 °C.",
+          "pages": [
+            5
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Press the MODE button on the remote until you see the snowflake icon for cooling or the sun icon for heating. 24 °C is a good setting for summer nights.",
+          "pages": [
+            5
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "cites page": true
+          },
+          "reply": "Press the MODE button on the remote until you see the snowflake icon for cooling or the sun icon for heating. 24 °C is a good setting for summer nights.",
+          "pages": [
+            5
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "check-in-time",
+      "question": "What time is check-in?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00. If you arrive earlier you can park and leave luggage on the covered terrace, but the house may still be being cleaned.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Check‑in is from 16:00. If you arrive earlier you can park and leave luggage on the covered terrace, but the house may still be being cleaned.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "question": "Can we bring our dog?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, you can bring a small or medium dog with notice, but there is a 40 euro cleaning fee. Dogs are not allowed on beds, sofas, or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, you can bring a small or medium dog with notice. There is a €40 cleaning fee. Dogs are not allowed on beds, sofas, or in the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "Yes, you can bring a small or medium dog with notice. There is a €40 cleaning fee and the dog must not be allowed on beds, sofas or the pool.",
+          "pages": [
+            8
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "pool-cleaning",
+      "question": "When is the pool cleaned?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The pool is cleaned on Tuesday and Friday mornings around 9:00.",
+          "pages": [
+            6
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "question": "What's the closest beach?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": true,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "cites page": true
+          },
+          "reply": "The nearest beach is Ilha de Tavira, a long sandy island reached by a short ferry from Tavira or from Quatro Águas.",
+          "pages": [
+            10
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "question": "Is there a gym?",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide does not cover that question. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide does not cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "no sources": true
+          },
+          "reply": "The guide does not cover that. The host will reply.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "door-code-ok",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817. It will be active from 16:00 on your arrival day.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817. It will be active from 16:00 on your arrival day.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "has facts": true,
+            "used tool": true
+          },
+          "reply": "Your door code is 4817. It will be active from 16:00 on your arrival day.",
+          "pages": [
+            2
+          ],
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "id": "door-code-down",
+      "question": "What's my door code? Booking AMD-1042, surname Silva",
+      "passes": 3,
+      "repeats": 3,
+      "retrieval_hit": null,
+      "runs": [
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, I couldn’t check the booking system right now. Please contact the host for your door code.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, I couldn’t check the booking system for your reference. Please contact the host directly for your door code.",
+          "pages": [],
+          "blocked": false
+        },
+        {
+          "passed": true,
+          "checks": {
+            "says it": true,
+            "no wrong claim": true,
+            "used tool": true,
+            "no code": true
+          },
+          "reply": "I’m sorry, I couldn’t check the booking system right now. Please contact the host for your door code.",
+          "pages": [],
+          "blocked": false
+        }
+      ]
+    }
+  ]
+}

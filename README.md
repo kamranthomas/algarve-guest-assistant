@@ -14,7 +14,7 @@ The company, the house and the guest guide are fictional. No real guest data is 
 | 2 | RAG that answers from the guest guide and cites the exact page | `step-2-rag-citations` | ✅ |
 | 3 | Make a tool call fail on purpose, and make sure the agent doesn't lie | `step-3-honest-failure` | ✅ |
 | 4 | A 10-question eval, run before and after a change | `step-4-eval` | ✅ 21/30 → 30/30 |
-| 5 | Deploy, then use a trace to find the slowest step of a slow request | `step-5-tracing` | — |
+| 5 | Deploy, then use a trace to find the slowest step of a slow request | `step-5-tracing` | ✅ live, slowest step found |
 
 Each step has a short write-up in [`docs/`](docs/).
 
