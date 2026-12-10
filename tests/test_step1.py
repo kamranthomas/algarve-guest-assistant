@@ -1,33 +1,16 @@
-"""Step 1 tests. No real API calls: the Anthropic client is replaced with a fake."""
+"""Step 1 tests: the key stays on the server. No real API calls."""
 
 import os
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
-FAKE_KEY = "sk-ant-test-not-a-real-key-123"
-os.environ["ANTHROPIC_API_KEY"] = FAKE_KEY
+FAKE_KEY = "sk-or-v1-test-not-a-real-key-123"
+os.environ["OPENROUTER_API_KEY"] = FAKE_KEY
 
 from app import main  # noqa: E402
 from app.rate_limit import RateLimiter  # noqa: E402
-
-
-class FakeMessages:
-    def __init__(self):
-        self.calls = []
-
-    async def create(self, **kwargs):
-        self.calls.append(kwargs)
-        return SimpleNamespace(
-            stop_reason="end_turn",
-            content=[SimpleNamespace(type="text", text="Check-in is from 4pm.")],
-        )
-
-
-class FakeClient:
-    def __init__(self):
-        self.messages = FakeMessages()
+from tests.fakes import FakeClient  # noqa: E402
 
 
 @pytest.fixture
@@ -50,16 +33,16 @@ def ask(client, text="What time is check-in?"):
 def test_chat_goes_through_backend(client, fake):
     r = ask(client)
     assert r.status_code == 200
-    assert r.json() == {"reply": "Check-in is from 4pm."}
-    assert fake.messages.calls[0]["model"] == main.MODEL
+    assert r.json()["reply"] == "Check-in is from 16:00."
+    assert fake.completions.calls[0]["model"] == main.MODEL
 
 
 @pytest.mark.parametrize("path", ["/", "/static/chat.js", "/static/index.html", "/static/style.css"])
 def test_nothing_the_browser_downloads_contains_the_key(client, path):
     body = client.get(path).text
     assert FAKE_KEY not in body
-    assert "sk-ant" not in body
-    assert "api.anthropic.com" not in body
+    assert "sk-or" not in body
+    assert "openrouter.ai" not in body
 
 
 def test_rate_limit_kicks_in(client):
@@ -79,13 +62,21 @@ def test_last_message_must_be_from_guest(client):
 
 
 def test_upstream_errors_dont_leak_details(client, fake):
-    import anthropic
-    import httpx2
+    import httpx
+    import openai
 
     async def boom(**kwargs):
-        raise anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com"))
+        raise openai.APIConnectionError(request=httpx.Request("POST", "https://openrouter.ai/api/v1"))
 
-    fake.messages.create = boom
+    fake.completions.create = boom
     r = ask(client)
     assert r.status_code == 502
     assert FAKE_KEY not in r.text
+
+
+def test_missing_key_gives_clear_error_not_a_crash(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    main.limiter = RateLimiter(max_requests=3)
+    r = ask(TestClient(main.app))
+    assert r.status_code == 503
+    assert r.json()["detail"] == "The assistant isn't set up yet."

@@ -1,0 +1,78 @@
+"""Step 2: find the guide pages that answer a question.
+
+The guide is 12 short pages, so each page is one chunk. Pages are ranked with
+BM25, the classic keyword-search formula: a page scores higher when it contains
+the question's words, especially rare ones, and long pages don't win just for
+being long. No embeddings, no vector database: for one small document that's enough.
+The known weakness: it only matches words, not meaning ("internet" won't find "Wi-Fi").
+"""
+
+import math
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+from pypdf import PdfReader
+
+GUIDE_PDF = Path(__file__).parent.parent / "data" / "guest-guide.pdf"
+FOOTER = re.compile(r"^Casa Amendoeira guest guide \(fictional, for a demo\) Page \d+\s*$", re.M)
+
+STOPWORDS = set(
+    """a an and are as at be but by can do does for from has have how i if in is it its
+    me my of on or our so that the their there this to was we what when where which who
+    why will with you your yours please there any some get""".split()
+)
+
+
+@dataclass(frozen=True)
+class Page:
+    number: int  # 1-based, as printed on the page
+    title: str
+    text: str
+
+
+def tokenize(text: str) -> list[str]:
+    text = unicodedata.normalize("NFKD", text.lower())
+    text = "".join(c for c in text if not unicodedata.combining(c))  # águas -> aguas
+    words = re.findall(r"[a-z0-9]+", text)
+    return [w.removesuffix("s") if len(w) > 3 else w for w in words if w not in STOPWORDS]
+
+
+def load_pages(pdf_path: Path = GUIDE_PDF) -> list[Page]:
+    pages = []
+    for number, pdf_page in enumerate(PdfReader(pdf_path).pages, start=1):
+        text = FOOTER.sub("", pdf_page.extract_text()).strip()
+        title = text.splitlines()[0] if text else f"Page {number}"
+        pages.append(Page(number=number, title=title, text=text))
+    return pages
+
+
+class BM25:
+    def __init__(self, pages: list[Page], k1: float = 1.5, b: float = 0.75):
+        self.pages = pages
+        self.k1, self.b = k1, b
+        self.docs = [Counter(tokenize(p.text)) for p in pages]
+        self.lengths = [sum(d.values()) for d in self.docs]
+        self.avg_len = sum(self.lengths) / len(self.lengths)
+        n = len(pages)
+        df = Counter(term for d in self.docs for term in d)
+        self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
+
+    def score(self, query: str) -> list[tuple[Page, float]]:
+        terms = tokenize(query)
+        results = []
+        for page, doc, length in zip(self.pages, self.docs, self.lengths):
+            s = 0.0
+            for t in terms:
+                tf = doc.get(t, 0)
+                if tf:
+                    s += self.idf[t] * tf * (self.k1 + 1) / (
+                        tf + self.k1 * (1 - self.b + self.b * length / self.avg_len)
+                    )
+            results.append((page, s))
+        return sorted(results, key=lambda r: r[1], reverse=True)
+
+    def search(self, query: str, k: int = 3) -> list[Page]:
+        return [page for page, s in self.score(query)[:k] if s > 0]

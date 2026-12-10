@@ -4,14 +4,16 @@ version = "0.1.0"
 description = "Ask the house: a guest assistant for a made-up Algarve holiday rental, built in five steps."
 requires-python = ">=3.12"
 dependencies = [
-    "anthropic",
+    "openai",
     "fastapi",
     "uvicorn[standard]",
     "python-dotenv",
+    "pypdf",
 ]
 
 [dependency-groups]
 dev = ["pytest", "httpx"]
+tools = ["reportlab"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
