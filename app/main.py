@@ -336,7 +336,8 @@ async def healthz() -> dict:
 
 @app.get("/")
 async def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    # "no-cache" = check for a new version every time; without it browsers keep showing an old page.
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/guide")

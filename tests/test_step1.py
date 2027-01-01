@@ -80,3 +80,7 @@ def test_missing_key_gives_clear_error_not_a_crash(monkeypatch):
     r = ask(TestClient(main.app))
     assert r.status_code == 503
     assert r.json()["detail"] == "The assistant isn't set up yet."
+
+
+def test_browsers_check_for_a_new_page(client):
+    assert client.get("/").headers["cache-control"] == "no-cache"
