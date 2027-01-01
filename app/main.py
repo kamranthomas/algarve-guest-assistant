@@ -67,7 +67,10 @@ don't answer it, say the guide doesn't cover that and that the host will reply. 
 Never guess or make up house details, and don't fill gaps with general knowledge.
 Booking questions (door code, arrival or departure dates): use the get_booking tool. \
 You need the booking reference and the guest's surname; ask for them if you don't have them. \
-Only give a door code that get_booking returned in this conversation. If the tool fails \
+Use the tool only when the guest's latest message is about their booking. If it is about \
+anything else, answer that and leave earlier booking questions alone. \
+Only give a door code that get_booking returned in this conversation. If it returns no door \
+code because the stay has ended, say the stay has ended and the code no longer works. If the tool fails \
 or finds nothing, say plainly that you couldn't check the booking, never guess a code \
 or a date, and suggest contacting the host (phone on page 1 of the guest guide). \
 Don't claim you've contacted the host: you can't.
@@ -212,9 +215,13 @@ async def answer(body: ChatRequest, client: openai.AsyncOpenAI) -> ChatResponse:
             with tracing.span(tc.function.name, as_type="tool", input=tc.function.arguments) as obs:
                 result = await run_tool(tc.function.name, tc.function.arguments)
                 obs.update(output=result, level="DEFAULT" if result["ok"] else "WARNING")
+            if result.get("error") == "not_asked":
+                messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)})
+                continue  # no lookup was made, so there is nothing to show the guest
             checks.append(ToolCheck(tool=tc.function.name, ok=result["ok"], error=result.get("error")))
             if result["ok"]:
-                tool_codes.add(result["booking"]["door_code"])
+                if result["booking"]["door_code"]:  # empty when the stay is over
+                    tool_codes.add(result["booking"]["door_code"])
                 tool_results.append(json.dumps(result))
             messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)})
     else:
@@ -286,6 +293,8 @@ async def run_tool(name: str, arguments: str) -> dict:
         return failure("bad_input")
     if not isinstance(args, dict):
         return failure("bad_input")
+    if args.get("latest_message_topic") == "other":
+        return failure("not_asked")
     return await get_booking(str(args.get("reference", "")), str(args.get("surname", "")))
 
 

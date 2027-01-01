@@ -25,7 +25,8 @@ gets a reply. All bookings in it are made up. Tested on n8n 3.5.6.
 - no match → `200 {"found": false}`
 - reference `AMD-ERROR` → `500`, to show a crash on purpose
 
-Test bookings: `AMD-1042` Silva, `AMD-1043` Jones, `AMD-1044` Müller.
+Test bookings, with dates that move with today: `AMD-1042` Silva (staying now), `AMD-1043` Jones (left five
+days ago, so the app refuses the door code) and `AMD-1044` Müller (arrives in three days).
 
 ## Ways to break it for the demo
 - Ask about booking `AMD-ERROR` (server error)

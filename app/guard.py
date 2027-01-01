@@ -19,6 +19,10 @@ BLOCKED_REPLY = (
 )
 
 
+# The year in a date such as 2026-12-19. Guests read it as "19 December 2026", where it looks like a code.
+DATE_YEAR = re.compile(r"\b(\d{4})-\d{2}-\d{2}\b")
+
+
 def numbers_in(text: str) -> set[str]:
     """Plain 4-8 digit numbers: what a door code looks like. Times, dates and prices don't count."""
     return {t for t in NUMBER_TOKEN.findall(text) if t.isdigit() and 4 <= len(t) <= 8}
@@ -27,5 +31,5 @@ def numbers_in(text: str) -> set[str]:
 def unverified_numbers(reply: str, trusted_texts: list[str], tool_codes: set[str]) -> set[str]:
     allowed = set(tool_codes)
     for text in trusted_texts:
-        allowed |= numbers_in(text)
+        allowed |= numbers_in(text) | set(DATE_YEAR.findall(text))
     return numbers_in(reply) - allowed
