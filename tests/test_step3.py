@@ -1,6 +1,7 @@
 """Step 3 tests: the booking tool fails in every way we can think of, and the
 assistant never hands out a door code that didn't come from the booking system."""
 
+from datetime import datetime
 import json
 import os
 from types import SimpleNamespace
@@ -33,6 +34,11 @@ def http_with(handler):
 @pytest.fixture(autouse=True)
 def booking_url(monkeypatch):
     monkeypatch.setenv("BOOKING_API_URL", URL)
+    set_time(monkeypatch, 2026, 12, 14, 12)  # during Ana Silva's stay
+
+
+def set_time(monkeypatch, *when):
+    monkeypatch.setattr(booking, "now", lambda: datetime(*when, tzinfo=booking.HOUSE_TIME))
 
 
 async def lookup(handler, reference="AMD-1042", surname="Silva"):
@@ -75,6 +81,21 @@ async def test_success_returns_the_booking():
     assert result["ok"] and result["booking"]["door_code"] == "4817"
 
 
+@pytest.mark.parametrize("when, works", [((2026, 12, 19, 9, 59), True), ((2026, 12, 19, 10, 0), False),
+                                         ((2027, 1, 1, 12), False)])
+async def test_door_code_is_removed_when_the_stay_is_over(monkeypatch, when, works):
+    set_time(monkeypatch, *when)
+    result = await lookup(lambda r: httpx.Response(200, json=GOOD_BOOKING))
+    assert result["ok"] and result["booking"]["departure"] == "2026-12-19"
+    assert ("4817" in json.dumps(result)) is works
+    assert ("no longer active" in result["booking"]["code_active"]) is not works
+
+
+async def test_booking_without_a_departure_date_gives_no_code():
+    no_date = {"found": True, "booking": {"guest": "Ana Silva", "door_code": "4817"}}
+    assert (await lookup(lambda r: httpx.Response(200, json=no_date)))["error"] == "bad_response"
+
+
 async def test_not_configured(monkeypatch):
     monkeypatch.delenv("BOOKING_API_URL")
     assert (await booking.get_booking("AMD-1042", "Silva"))["error"] == "not_configured"
@@ -94,6 +115,12 @@ def test_guard_allows_codes_from_the_tool_and_from_given_text():
 
 def test_guard_catches_an_invented_code():
     assert unverified_numbers("Your door code is 1234.", ["page text"], {"4817"}) == {"1234"}
+
+
+def test_guard_allows_the_year_of_a_booking_date_but_not_other_years():
+    dates = ['{"arrival": "2026-12-12", "departure": "2026-12-19"}']
+    assert unverified_numbers("You leave on 19 December 2026.", dates, set()) == set()
+    assert unverified_numbers("Your code is 2580.", dates, set()) == {"2580"}
 
 
 # ---------- the whole chat: model + tool + guard ----------
@@ -190,6 +217,22 @@ def test_model_repeating_a_different_code_than_the_tool_is_blocked(chat):
 def test_bad_tool_arguments_dont_crash(chat):
     data, calls = chat([tool_call("{not json"), reply("Could you give me your booking reference?")], None)
     assert data["checks"] == [{"tool": "get_booking", "ok": False, "error": "bad_input"}]
+
+
+def test_no_lookup_when_the_latest_message_is_about_something_else(chat):
+    """After a failed lookup the model used to retry it on the next question, whatever that was."""
+    args = '{"reference": "AMD-1042", "surname": "Silva", "latest_message_topic": "other"}'
+    data, calls = chat([tool_call(args), reply("The password is amendoeira2026.")], booking.failure("unavailable"),
+                       question="What's the wifi password?")
+    assert data["reply"] == "The password is amendoeira2026."
+    assert data["checks"] == []  # nothing was looked up, so the guest sees no booking note
+    assert json.loads(calls[1][-1]["content"])["error"] == "not_asked"
+
+
+def test_finished_stay_and_lying_model_is_blocked(chat):
+    over = {"ok": True, "booking": {**GOOD_BOOKING["booking"], "door_code": None}}
+    data, _ = chat([tool_call(ARGS), reply("Your door code is 4817.")], over)
+    assert data["blocked"] is True
 
 
 def test_unknown_tool_is_reported_to_the_model(chat):
