@@ -8,6 +8,10 @@ This repo builds an assistant that answers them, one AI-engineering skill at a t
 
 The company, the house and the guest guide are fictional. No real guest data is used.
 
+The page shows the chat next to the guest guide. When an answer uses the guide, the guide opens at
+that page with the exact sentence highlighted. The "Test the assistant" buttons show a door code from
+a booking, a booking system that is down, and a question the guide does not cover.
+
 ## The five steps
 
 | Step | Skill | Tag | Status |

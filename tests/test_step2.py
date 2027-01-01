@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 os.environ.setdefault("OPENROUTER_API_KEY", "sk-or-v1-test-not-a-real-key-123")
 
 from app import main  # noqa: E402
+from app.citations import normalize  # noqa: E402
 from app.guide import BM25, load_pages  # noqa: E402
 from app.rate_limit import RateLimiter  # noqa: E402
 from tests.fakes import FakeClient, reply  # noqa: E402
@@ -120,3 +121,12 @@ def test_no_matching_pages_says_so(run_chat):
 def test_guide_pdf_is_served():
     r = TestClient(main.app).get("/guide.pdf")
     assert r.status_code == 200 and r.content.startswith(b"%PDF")
+
+
+def test_guide_text_matches_the_pages_the_assistant_reads():
+    pages = TestClient(main.app).get("/api/guide").json()
+    assert [p["number"] for p in pages] == list(range(1, 13))
+    for sent, page in zip(pages, main.search_index.pages):
+        assert normalize(" ".join([sent["title"], *sent["paragraphs"]])) == normalize(page.text)
+    # a sentence the PDF wraps over two lines comes back whole
+    assert any("wait 30 seconds and switch it on again" in p for p in pages[2]["paragraphs"])

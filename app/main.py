@@ -39,7 +39,7 @@ from pydantic import BaseModel, Field
 from app.booking import TOOL_SCHEMA, failure, get_booking
 from app.citations import verify_citations
 from app.guard import BLOCKED_REPLY, unverified_numbers
-from app.guide import GUIDE_PDF, BM25, Page, load_pages
+from app.guide import GUIDE_PDF, BM25, Page, load_pages, paragraphs
 from app import tracing
 from app.rate_limit import RateLimiter
 
@@ -337,6 +337,12 @@ async def healthz() -> dict:
 @app.get("/")
 async def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/api/guide")
+async def guide() -> list[dict]:
+    """The guide as text, so the page can open it at the sentence an answer came from."""
+    return [{"number": p.number, "title": p.title, "paragraphs": paragraphs(p)} for p in search_index.pages]
 
 
 @app.get("/guide.pdf")
