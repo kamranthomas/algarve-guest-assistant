@@ -71,6 +71,17 @@ def load_pages(pdf_path: Path = GUIDE_PDF) -> list[Page]:
     return pages
 
 
+def paragraphs(page: Page) -> list[str]:
+    """The page's text without its title, with the PDF's wrapped lines joined back together."""
+    result: list[str] = []
+    for line in page.text.splitlines()[1:]:
+        if result and not result[-1].endswith((".", "!", "?", ":", ")")):
+            result[-1] += f" {line}"
+        else:
+            result.append(line)
+    return result
+
+
 class BM25:
     def __init__(self, pages: list[Page], k1: float = 1.5, b: float = 0.75):
         self.pages = pages

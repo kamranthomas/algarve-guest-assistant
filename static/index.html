@@ -2,24 +2,62 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A demo AI assistant for guests of a made-up holiday house. It answers from the house guide and shows the page it used.">
+  <meta name="theme-color" content="#fbfaf6">
   <title>Ask the house · Casa Amendoeira</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/blossom.svg" type="image/svg+xml">
+  <!-- Change the number when the file changes: Cloudflare and browsers cache these. -->
+  <link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Ask the house</h1>
-      <p>Casa Amendoeira, Tavira. A demo guest assistant (made-up rental) that answers from the <a href="/guide.pdf" target="_blank" rel="noopener">guest guide</a>. Questions are logged to debug the demo, so please don't type personal details.</p>
+  <div class="app">
+    <header class="top">
+      <img src="/static/blossom.svg" alt="" width="40" height="40">
+      <div class="top-name">
+        <h1>Casa Amendoeira</h1>
+        <p>Guest assistant demo for a made-up house</p>
+      </div>
+      <nav aria-label="About this demo">
+        <button type="button" id="open-guide" class="only-small">House guide</button>
+        <a href="https://www.kamranthomas.com/post/ask-the-house-five-ai-engineering-skills-in-one-small-project/">How it works</a>
+        <a href="https://github.com/kamranthomas/algarve-guest-assistant" class="only-large">Code</a>
+      </nav>
     </header>
-    <ol id="log" aria-live="polite"></ol>
-    <form id="chat">
-      <label for="msg" class="sr-only">Your question</label>
-      <input id="msg" name="msg" autocomplete="off" maxlength="2000"
-             placeholder="e.g. What time is check-in?" required>
-      <button type="submit">Send</button>
-    </form>
-  </main>
-  <script src="/static/chat.js"></script>
+
+    <main class="chat">
+      <div class="scroll" id="scroll">
+        <ol id="log" aria-live="polite">
+          <li class="assistant">
+            <p>Olá! Ask me anything about the house. I answer from the guest guide and show you the page I used.</p>
+          </li>
+        </ol>
+        <section class="prompts" id="prompts" aria-label="Questions to try"></section>
+      </div>
+
+      <form id="chat">
+        <div class="field">
+          <label for="msg" class="sr-only">Your question</label>
+          <input id="msg" name="msg" autocomplete="off" maxlength="2000" enterkeyhint="send"
+                 placeholder="What time is check-in?" required>
+          <button type="submit">Send</button>
+        </div>
+        <p class="notice">Questions are logged to fix problems, so please don't type personal details.</p>
+      </form>
+    </main>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <aside class="guide" id="guide" aria-label="House guide">
+      <div class="guide-bar">
+        <p id="guide-count">House guide</p>
+        <button type="button" id="prev" aria-label="Previous page">‹</button>
+        <button type="button" id="next" aria-label="Next page">›</button>
+        <a href="/guide.pdf" id="guide-pdf" target="_blank" rel="noopener">PDF</a>
+        <button type="button" id="close-guide" class="only-small">Close</button>
+      </div>
+      <article class="paper" id="paper" tabindex="-1"></article>
+    </aside>
+  </div>
+  <script src="/static/chat.js?v=2"></script>
 </body>
 </html>
